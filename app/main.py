@@ -23,7 +23,7 @@ except Exception:
 
 from core import config, generate, graph, llm, retrieve, rules  # noqa: E402
 
-st.set_page_config(page_title="李营村政策助手", page_icon="💬", layout="centered",
+st.set_page_config(page_title="乡村政策助手", page_icon="💬", layout="centered",
                    initial_sidebar_state="collapsed")
 
 QUICK = [
@@ -136,9 +136,9 @@ def main() -> None:
     top_l, top_r = st.columns([3, 1])
     with top_l:
         st.markdown(
-            '<div class="brand"><div class="dot">李</div>'
-            '<div><div class="name">李营村政策助手</div>'
-            '<div class="sub">只依据本村政策文件回答，查不到就说不知道</div></div></div>',
+            '<div class="brand"><div class="dot">政</div>'
+            '<div><div class="name">乡村政策助手</div>'
+            '<div class="sub">面向乡村的 AI 政策问答 · 只依据本地政策文件回答</div></div></div>',
             unsafe_allow_html=True,
         )
     with top_r:
