@@ -23,7 +23,9 @@ FACILITY_PATTERNS = [
     (["省外", "外地", "外省"], "省外医院"),
 ]
 
-AMOUNT_RE = re.compile(r"(?:花了|花费|用了|总共|一共|费用)?\s*(\d+(?:\.\d+)?)\s*(万元|万|元|块)?")
+MONEY_UNIT_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(万元|万|元|块)")
+MONEY_PREFIX_RE = re.compile(r"(?:花了|花费|花|用了|一共|总共|费用|住院费|医疗费)[^\d]{0,6}(\d+(?:\.\d+)?)")
+NOT_MONEY_RE = re.compile(r"\d+(?:\.\d+)?\s*(?:岁|周岁|年|个月|天|人|次|%|％)")
 
 
 @dataclass
@@ -86,14 +88,21 @@ def parse_question(q: str) -> dict | None:
             facility = norm
             break
     amount = None
-    for m in AMOUNT_RE.finditer(q):
+    # 优先取带单位的金额（元/块/万），避免把"80岁""14周岁"误当账单
+    cleaned = NOT_MONEY_RE.sub(" ", q)
+    for m in MONEY_UNIT_RE.finditer(cleaned):
         val = float(m.group(1))
-        unit = m.group(2) or ""
-        if unit in ("万元", "万") or (not unit and val <= 50 and "万" in q):
+        if m.group(2) in ("万元", "万"):
             val *= 10000
-        if val >= 30:  # 过滤"报多少""几天"之类的误匹配
+        if val >= 30:
             amount = val
             break
+    if amount is None:
+        for m in MONEY_PREFIX_RE.finditer(q):
+            val = float(m.group(1))
+            if val >= 30:
+                amount = val
+                break
     if not facility or amount is None:
         return None
     return {
@@ -127,9 +136,10 @@ def compute(q: str) -> CalcResult:
     bill = parsed["amount"]
     segments: list[dict] = []
     total = 0.0
-    for r in fac_rules:
-        # 第一档的起点是起付线本身（起付线以上部分才进入报销），后续档按条款区间起点
-        start = deductible if r["min"] <= deductible + 1 else r["min"]
+    for idx, r in enumerate(fac_rules):
+        # 第一档的起点必须跟着起付线走（起付线减半时整个起算点随之下移），
+        # 否则会出现"儿童减半后报销反而更少"的逻辑矛盾；后续档固定按条款区间起点。
+        start = deductible if idx == 0 else r["min"]
         end = min(bill, r["max"])
         if end <= start:
             continue

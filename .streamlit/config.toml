@@ -1,0 +1,20 @@
+# Streamlit 运行配置（可进版本库，不含任何密钥）
+# 密钥统一放在 .streamlit/secrets.toml（已 gitignore）或云端 Secrets 面板
+
+[theme]
+base = "light"
+primaryColor = "#1f6feb"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f5f7fa"
+textColor = "#1f2328"
+font = "sans serif"
+
+[server]
+# 云端/容器内的反向代理访问需要 headless 模式
+headless = true
+# 首次启动要下载 embedding 模型并重建索引，放宽脚本上报的等待时间
+runOnSave = false
+maxUploadSize = 10
+
+[browser]
+gatherUsageStats = false

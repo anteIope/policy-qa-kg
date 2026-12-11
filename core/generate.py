@@ -45,9 +45,19 @@ def build_messages(query: str, results: list[dict], calc: CalcResult | None,
     ]
 
 
-def refusal_text(results: list[dict]) -> str:
+DEFAULT_SUGGESTIONS = ["医保怎么报销？", "低保怎么申请？", "养老金怎么领？"]
+
+
+def refusal_text(res) -> str:
+    """res 可以是检索结果 dict，也可以直接是 results 列表（向后兼容）。"""
+    if isinstance(res, dict):
+        results = res.get("results", [])
+        in_domain = res.get("has_domain_signal", True)
+    else:
+        results, in_domain = res, True
+    # 完全不沾政策领域时，别拿检索到的无关条款凑建议
+    sug = suggestions(results) if in_domain else DEFAULT_SUGGESTIONS
     body = config.REFUSAL_TEXT
-    sug = suggestions(results)
     if sug:
         body += "\n\n您是不是想问：\n" + "\n".join(f"- {s}" for s in sug)
     return body + "\n\n" + config.DISCLAIMER

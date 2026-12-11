@@ -33,7 +33,7 @@ class BM25:
     def __init__(self, docs: list[dict], k1: float = 1.5, b: float = 0.75):
         self.k1, self.b = k1, b
         self.docs = docs
-        self.tokens = [tokenize(d["text"]) for d in docs]
+        self.tokens = [tokenize(d.get("bm_text") or d["text"]) for d in docs]
         self.lens = [len(t) for t in self.tokens]
         self.avgdl = sum(self.lens) / max(len(self.lens), 1)
         self.tf = [Counter(t) for t in self.tokens]
@@ -106,6 +106,10 @@ def _policy_match(query: str, policy_title: str) -> float:
     return 1.0 if any(t in query for t in terms) else 0.0
 
 
+def matched_policies(query: str) -> set[str]:
+    return {t for t, terms in policy_keywords().items() if any(x in query for x in terms)}
+
+
 _bm25_index: BM25 | None = None
 
 
@@ -126,6 +130,9 @@ def _load_clauses() -> list[dict]:
         ).fetchall()
     ]
     conn.close()
+    # 关键词通道可选并入章节标题，避免"所需材料""办理流程"这类标题词检索不到
+    for r in rows:
+        r["bm_text"] = f"{r['heading']} {r['text']}" if config.BM25_USE_HEADING else r["text"]
     return rows
 
 
@@ -199,6 +206,7 @@ def retrieve(query: str, top_k: int | None = None, mode: str = "hybrid_graph") -
     rrf = _rrf([vec_ids, bm_ids]) if use_bm25 else {cid: 1.0 / (config.RRF_K + i) for i, cid in enumerate(vec_ids, 1)}
     cand = set(vec_ids) | set(bm_ids)
     by_id = {c["clause_id"]: c for c in clauses}
+    hits_policy = matched_policies(query)
 
     # 图扩展：作为补充证据单独返回，不参与排名竞争（避免挤掉高置信正确答案）
     base_ids = [cid for cid in (vec_ids + bm_ids)]
@@ -229,6 +237,22 @@ def retrieve(query: str, top_k: int | None = None, mode: str = "hybrid_graph") -
     b_n = _norm({cid: bm_score.get(cid, 0.0) for cid in cand})
     r_n = _norm({cid: rrf.get(cid, 0.0) for cid in cand})
 
+    # 政策范围锁定：明确点名一份政策、且问的是材料/流程/机构时，只在该政策内检索
+    locked = False
+    if (
+        config.POLICY_LOCK_FOR_PROCEDURAL
+        and len(hits_policy) == 1
+        and intent != "general"
+    ):
+        target = next(iter(hits_policy))
+        subset = {cid for cid in cand if by_id.get(cid, {}).get("policy") == target}
+        if subset:
+            cand = subset
+            locked = True
+
+    # 主题先验强度随歧义度变化：只点名一份政策 → 强先验；点到多份 → 弱先验
+    policy_w = config.WEIGHT_POLICY_STRONG if len(hits_policy) == 1 else config.WEIGHT_POLICY
+
     results = []
     for cid in cand:
         c = by_id.get(cid)
@@ -237,13 +261,15 @@ def retrieve(query: str, top_k: int | None = None, mode: str = "hybrid_graph") -
         c_entities = {e["name"] for e in graph.get_clause_entities(cid)}
         overlap = len(set(q_entities) & c_entities) / max(len(q_entities), 1)
         intent_hit = 1.0 if _intent_match(intent, c.get("text", "")) else 0.0
-        topic_hit = _policy_match(query, c.get("policy", ""))
+        heading_hit = 1.0 if _heading_intent_match(intent, c.get("heading", "")) else 0.0
+        topic_hit = 1.0 if c.get("policy", "") in hits_policy else 0.0
         score = (
             config.WEIGHT_VECTOR * v_n.get(cid, 0.0)
             + config.WEIGHT_BM25 * b_n.get(cid, 0.0)
             + config.WEIGHT_ENTITY * overlap
             + config.WEIGHT_INTENT * intent_hit
-            + config.WEIGHT_POLICY * topic_hit
+            + (config.WEIGHT_HEADING_LOCKED * heading_hit if locked else 0.0)
+            + policy_w * topic_hit
             + 0.15 * r_n.get(cid, 0.0)
         )
         results.append(
@@ -298,6 +324,18 @@ def _intent_match(intent: str, text: str) -> bool:
         "agency": ["村委会", "局", "中心", "服务厅", "电话", "部门"],
     }
     return any(w in text for w in table.get(intent, []))
+
+
+def _heading_intent_match(intent: str, heading: str) -> bool:
+    """章节标题与意图对齐时给额外权重（问材料就该排到"所需材料"那一节）。"""
+    table = {
+        "amount": ["标准", "待遇", "报销", "测算", "缴费", "金额", "比例", "限额", "补助标准"],
+        "condition": ["条件", "对象", "认定", "情形"],
+        "material": ["材料", "所需"],
+        "procedure": ["流程", "申请", "办理", "渠道", "审批"],
+        "agency": ["机构", "渠道", "部门", "窗口"],
+    }
+    return any(w in heading for w in table.get(intent, []))
 
 
 def format_context(results: list[dict], graph_results: list[dict] | None = None) -> str:

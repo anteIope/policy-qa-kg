@@ -38,6 +38,8 @@ def test_calc_county_bracket():
 def test_calc_child_deductible_halved():
     r = rules.compute("14岁孩子在乡镇卫生院住院花800元")
     assert r.deductible == 100
+    # 起付线减半后起算点随之下移：700 × 70% = 490，必须高于成人 420，不能出现"减半反而更少"
+    assert abs(r.total_reimb - 490.0) < 0.01
     assert any("减半" in m for m in r.modifiers)
 
 

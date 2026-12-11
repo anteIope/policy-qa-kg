@@ -59,9 +59,15 @@ WEIGHT_VECTOR = 0.35
 WEIGHT_BM25 = 0.25
 WEIGHT_ENTITY = 0.25
 WEIGHT_INTENT = 0.15
-WEIGHT_POLICY = 0.10      # 主题先验：问题命中某政策别名时该政策条款加权（实测路由 9/10→10/10）
+WEIGHT_HEADING = 0.0
+WEIGHT_HEADING_LOCKED = 0.50  # 仅在"政策锁定"生效时启用的标题对齐权重
+WEIGHT_POLICY = 0.0
+WEIGHT_POLICY_STRONG = 0.0
+# 问句明确点名单一政策的"材料/流程/机构"时，把候选锁定在该政策内（硬约束，防跨政策误答）
+POLICY_LOCK_FOR_PROCEDURAL = True
 GRAPH_FACTOR = 0.85       # 图扩展候选的权重系数，<1 表示只作补充证据
 BM25_MIN_EVIDENCE = 2.0   # 拒答判定：BM25 低于该值视为无有效命中
+BM25_USE_HEADING = False  # 关键词通道是否并入章节标题（并入会抬高单条款、压低复合题覆盖）
 
 # ---------- 切块 ----------
 CLAUSE_MIN_CHARS = 12     # 短于该长度的小节标题不单独成块

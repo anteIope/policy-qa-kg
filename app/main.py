@@ -142,7 +142,7 @@ def main() -> None:
             calc = rules.compute(prompt) if res["intent"] == "amount" else None
 
             if res["should_refuse"] and not (calc and calc.applicable):
-                text = generate.refusal_text(res["results"])
+                text = generate.refusal_text(res)
                 st.markdown(text)
                 st.session_state.messages.append({"role": "assistant", "content": text})
                 return
