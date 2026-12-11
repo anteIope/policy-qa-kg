@@ -21,7 +21,7 @@ try:
 except Exception:
     pass
 
-from core import config, generate, graph, llm, retrieve, rules  # noqa: E402
+from core import asr, config, generate, graph, llm, retrieve, rules  # noqa: E402
 
 st.set_page_config(page_title="乡村政策助手", page_icon="💬", layout="centered",
                    initial_sidebar_state="collapsed")
@@ -83,6 +83,13 @@ html,body,[class*="css"]{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI"
 [data-testid="stExpander"]{border:1px solid var(--line);border-radius:14px;background:#fff;}
 [data-testid="stExpander"] summary{font-size:13px;color:var(--muted);}
 [data-testid="stCaptionContainer"]{color:var(--muted);}
+
+.jump{position:fixed;right:22px;bottom:108px;width:38px;height:38px;border-radius:50%;
+  background:#fff;border:1px solid var(--line);box-shadow:0 4px 16px rgba(17,24,39,.10);
+  display:flex;align-items:center;justify-content:center;color:var(--muted);
+  text-decoration:none!important;font-size:16px;z-index:999;}
+.jump:hover{color:var(--accent);border-color:var(--accent);}
+.asrcard{border:1px solid var(--line);border-radius:16px;padding:12px 14px 4px;background:#fcfcfe;}
 
 @media (max-width:640px){
   .block-container{padding:0.6rem 12px 120px!important;}
@@ -173,7 +180,51 @@ def main() -> None:
                 if m.get("evidence"):
                     render_evidence(m["evidence"])
 
-    prompt = st.chat_input("给政策助手发送消息，例如：低保户在镇卫生院住院花800能报多少？")
+    st.markdown('<div id="chat-end"></div>', unsafe_allow_html=True)
+    if st.session_state.messages:
+        st.markdown('<a class="jump" href="#chat-end" aria-label="回到底部">↓</a>',
+                    unsafe_allow_html=True)
+
+    # 语音识别结果确认（识别可能有误，允许改完再发）
+    if st.session_state.get("asr_text"):
+        with st.container(border=True):
+            st.caption("语音识别结果，可直接修改后发送")
+            edited = st.text_area(
+                "识别结果", value=st.session_state.asr_text, key="asr_edit",
+                label_visibility="collapsed", height=80,
+            )
+            b1, b2 = st.columns([1, 1])
+            if b1.button("发送", key="asr_send", type="primary", use_container_width=True):
+                st.session_state.pending = (edited or "").strip()
+                st.session_state.pop("asr_text", None)
+                st.rerun()
+            if b2.button("取消", key="asr_cancel", use_container_width=True):
+                st.session_state.pop("asr_text", None)
+                st.rerun()
+
+    if st.session_state.pop("asr_error", False):
+        st.warning("没听清，请靠近麦克风再说一次，或直接打字。")
+
+    value = st.chat_input(
+        "发送消息，或点右侧麦克风说话",
+        accept_audio=asr.available() and config.ASR_ENABLED,
+    )
+    prompt = ""
+    audio = None
+    if isinstance(value, str):
+        prompt = value
+    elif value is not None:
+        prompt = (getattr(value, "text", "") or "").strip()
+        audio = getattr(value, "audio", None)
+
+    if audio is not None:
+        text = asr.transcribe_bytes(audio.getvalue())
+        if text:
+            st.session_state.asr_text = text
+        else:
+            st.session_state.asr_error = True
+        st.rerun()
+
     if "pending" in st.session_state:
         prompt = st.session_state.pop("pending")
     if not prompt:

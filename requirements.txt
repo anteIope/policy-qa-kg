@@ -5,3 +5,6 @@ openai==2.45.0
 networkx>=3.2
 # 本地模型后端（可选）：需自备 torch CPU，仅 LLM_PROVIDER=local 时使用
 transformers>=4.45
+# 语音转写（可选）：不可用时仅隐藏麦克风，不影响文字问答
+faster-whisper==1.2.1
+av==16.0.0

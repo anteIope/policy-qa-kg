@@ -38,6 +38,10 @@ ZHIPU_FALLBACKS = [ZHIPU_MODEL, "glm-4-flash-250414", "glm-4-flash", "glm-4.7-fl
 LOCAL_MODEL = os.getenv("LOCAL_MODEL", "Qwen/Qwen2.5-1.5B-Instruct")
 LOCAL_MAX_NEW_TOKENS = 500
 
+# ---------- 语音转写 ----------
+ASR_MODEL = os.getenv("ASR_MODEL", "base")   # faster-whisper 模型：base（75MB，快）/ small（460MB，准）
+ASR_ENABLED = os.getenv("ASR_ENABLED", "1") == "1"
+
 MODEL_TEMPERATURE = 0.1
 MODEL_MAX_TOKENS = 900
 MODEL_TOP_P = 0.9
