@@ -1,0 +1,84 @@
+{"id": "q001", "q": "参保对象是怎么规定的？", "expected": ["01_医保政策#一"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q002", "q": "缴费标准是怎么规定的？", "expected": ["01_医保政策#二"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q003", "q": "住院报销比例是怎么规定的？", "expected": ["01_医保政策#三"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q004", "q": "门诊报销是怎么规定的？", "expected": ["01_医保政策#四"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q005", "q": "大病保险（自动参保，无需额外缴费）是怎么规定的？", "expected": ["01_医保政策#五"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q006", "q": "连续参保奖励（新政策）是怎么规定的？", "expected": ["01_医保政策#六"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q007", "q": "生育待遇是怎么规定的？", "expected": ["01_医保政策#七"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q008", "q": "缴费时间是怎么规定的？", "expected": ["01_医保政策#八"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q009", "q": "异地就医是怎么规定的？", "expected": ["01_医保政策#九"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q010", "q": "报销流程是怎么规定的？", "expected": ["01_医保政策#十"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q011", "q": "缴费渠道是怎么规定的？", "expected": ["01_医保政策#十一", "02_养老保险#八"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q012", "q": "高龄优待是怎么规定的？", "expected": ["01_医保政策#十二"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q013", "q": "参保条件是怎么规定的？", "expected": ["02_养老保险#一"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q014", "q": "缴费档次与政府补贴（每年）是怎么规定的？", "expected": ["02_养老保险#二"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q015", "q": "养老金领取条件是怎么规定的？", "expected": ["02_养老保险#三"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q016", "q": "养老金计算是怎么规定的？", "expected": ["02_养老保险#四"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q017", "q": "待遇测算（按缴费15年，基础养老金185元/月测算）是怎么规定的？", "expected": ["02_养老保险#五"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q018", "q": "特殊政策是怎么规定的？", "expected": ["02_养老保险#六"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q019", "q": "办理流程是怎么规定的？", "expected": ["02_养老保险#七", "05_种地补贴#七"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q020", "q": "重要提醒是怎么规定的？", "expected": ["02_养老保险#九"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q021", "q": "什么是低保是怎么规定的？", "expected": ["03_低保政策#一"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q022", "q": "申请条件是怎么规定的？", "expected": ["03_低保政策#二"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q023", "q": "家庭财产的硬性限制是怎么规定的？", "expected": ["03_低保政策#三"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q024", "q": "补助标准（2026年预计）是怎么规定的？", "expected": ["03_低保政策#四"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q025", "q": "\"单人户\"申请（特殊政策）是怎么规定的？", "expected": ["03_低保政策#五"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q026", "q": "所需材料是怎么规定的？", "expected": ["03_低保政策#六"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q027", "q": "申请渠道是怎么规定的？", "expected": ["03_低保政策#七"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q028", "q": "审核流程是怎么规定的？", "expected": ["03_低保政策#八"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q029", "q": "动态管理是怎么规定的？", "expected": ["03_低保政策#九"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q030", "q": "不能享受低保的情形是怎么规定的？", "expected": ["03_低保政策#十"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q031", "q": "什么是宅基地是怎么规定的？", "expected": ["04_宅基地政策#一"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q032", "q": "申请宅基地的条件（满足其一即可）是怎么规定的？", "expected": ["04_宅基地政策#二"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q033", "q": "宅基地面积标准是怎么规定的？", "expected": ["04_宅基地政策#三"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q034", "q": "不予批准的八种情形是怎么规定的？", "expected": ["04_宅基地政策#四"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q035", "q": "审批流程（共6步）是怎么规定的？", "expected": ["04_宅基地政策#五"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q036", "q": "注意事项是怎么规定的？", "expected": ["04_宅基地政策#六", "05_种地补贴#八", "06_教育资助#七", "07_残疾人补贴#八", "08_高龄津贴#八", "09_特困人员救助#十", "10_医疗救助#九"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q037", "q": "禁止行为是怎么规定的？", "expected": ["04_宅基地政策#七"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q038", "q": "违法建房的后果是怎么规定的？", "expected": ["04_宅基地政策#八"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q039", "q": "耕地地力保护补贴（基础普惠性补贴）是怎么规定的？", "expected": ["05_种地补贴#一"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q040", "q": "实际种粮农民一次性补贴是怎么规定的？", "expected": ["05_种地补贴#二"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q041", "q": "农机购置补贴是怎么规定的？", "expected": ["05_种地补贴#三"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q042", "q": "主要粮食专项补贴是怎么规定的？", "expected": ["05_种地补贴#四"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q043", "q": "农业保险补贴是怎么规定的？", "expected": ["05_种地补贴#五"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q044", "q": "规模种植奖补是怎么规定的？", "expected": ["05_种地补贴#六"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q045", "q": "学前教育阶段资助是怎么规定的？", "expected": ["06_教育资助#一"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q046", "q": "义务教育阶段\"两免一补\"是怎么规定的？", "expected": ["06_教育资助#二"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q047", "q": "普通高中阶段资助是怎么规定的？", "expected": ["06_教育资助#三"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q048", "q": "中等职业教育阶段资助是怎么规定的？", "expected": ["06_教育资助#四"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q049", "q": "高等教育阶段资助与生源地信用助学贷款是怎么规定的？", "expected": ["06_教育资助#五"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q050", "q": "申请流程（通用）是怎么规定的？", "expected": ["06_教育资助#六"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q051", "q": "困难残疾人生活补贴是怎么规定的？", "expected": ["07_残疾人补贴#一"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q052", "q": "重度残疾人护理补贴是怎么规定的？", "expected": ["07_残疾人补贴#二"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q053", "q": "两项补贴能否同时享受是怎么规定的？", "expected": ["07_残疾人补贴#三"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q054", "q": "申请所需材料是怎么规定的？", "expected": ["07_残疾人补贴#四", "10_医疗救助#七"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q055", "q": "申请渠道与办理流程是怎么规定的？", "expected": ["07_残疾人补贴#五"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q056", "q": "残疾人证办理（申领补贴的前置条件）是怎么规定的？", "expected": ["07_残疾人补贴#六"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q057", "q": "停发与动态管理是怎么规定的？", "expected": ["07_残疾人补贴#七", "08_高龄津贴#六"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q058", "q": "津贴性质与依据是怎么规定的？", "expected": ["08_高龄津贴#一"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q059", "q": "发放对象与条件是怎么规定的？", "expected": ["08_高龄津贴#二"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q060", "q": "发放标准（河南省执行口径）是怎么规定的？", "expected": ["08_高龄津贴#三"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q061", "q": "申请与办理是怎么规定的？", "expected": ["08_高龄津贴#四"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q062", "q": "发放方式与时间是怎么规定的？", "expected": ["08_高龄津贴#五"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q063", "q": "老年人其他优待（与高龄津贴配套）是怎么规定的？", "expected": ["08_高龄津贴#七"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q064", "q": "特困人员认定条件（三条件同时具备）是怎么规定的？", "expected": ["09_特困人员救助#一"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q065", "q": "特困人员供养标准（两段式构成）是怎么规定的？", "expected": ["09_特困人员救助#二"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q066", "q": "供养形式与供养内容是怎么规定的？", "expected": ["09_特困人员救助#三"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q067", "q": "申请与审批流程是怎么规定的？", "expected": ["09_特困人员救助#四"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q068", "q": "终止救助供养的情形是怎么规定的？", "expected": ["09_特困人员救助#五"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q069", "q": "与低保、残疾人补贴的衔接（重要）是怎么规定的？", "expected": ["09_特困人员救助#六"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q070", "q": "临时救助对象是怎么规定的？", "expected": ["09_特困人员救助#七"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q071", "q": "临时救助标准与审批权限是怎么规定的？", "expected": ["09_特困人员救助#八"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q072", "q": "临时救助申请与办理是怎么规定的？", "expected": ["09_特困人员救助#九"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q073", "q": "救助对象（六类）是怎么规定的？", "expected": ["10_医疗救助#一"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q074", "q": "资助参保（第一重）是怎么规定的？", "expected": ["10_医疗救助#二"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q075", "q": "门诊救助（第二重）是怎么规定的？", "expected": ["10_医疗救助#三"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q076", "q": "住院救助（第三重）是怎么规定的？", "expected": ["10_医疗救助#四"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q077", "q": "倾斜救助（第四重，防返贫）是怎么规定的？", "expected": ["10_医疗救助#五"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q078", "q": "结算方式（一站式）是怎么规定的？", "expected": ["10_医疗救助#六"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q079", "q": "与其他政策的衔接关系是怎么规定的？", "expected": ["10_医疗救助#八"], "type": "answerable", "note": "模板生成，待人工复核；expected 为同标题的全部条款"}
+{"id": "q080", "q": "今天天气怎么样？", "expected": [], "type": "refuse", "note": "与政策无关"}
+{"id": "q081", "q": "邻村的低保标准是多少？", "expected": [], "type": "refuse", "note": "超出本村政策范围"}
+{"id": "q082", "q": "股票怎么买？", "expected": [], "type": "refuse", "note": "与政策无关"}
+{"id": "q083", "q": "孩子考上清华能奖励多少钱？", "expected": [], "type": "refuse", "note": "政策中无此事项"}
+{"id": "q084", "q": "村里什么时候拆迁？", "expected": [], "type": "refuse", "note": "政策中无此事项"}

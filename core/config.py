@@ -1,0 +1,65 @@
+"""全局配置：模型、检索、路径、提示词。
+
+原则：所有可调参数集中在此，代码里不出现魔法数字。
+"""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+# ---------- 路径 ----------
+POLICY_DIR = ROOT / "data" / "policies"
+KG_DB = ROOT / "data" / "kg" / "kg.sqlite"
+VECTOR_DIR = ROOT / "data" / "kg" / "index"
+EVAL_SET = ROOT / "data" / "eval" / "questions.jsonl"
+RULE_CSV = ROOT / "data" / "kg" / "reimburse_rules.csv"
+
+# ---------- 大模型 ----------
+API_KEY = os.getenv("DEEPSEEK_API_KEY", "")
+API_BASE_URL = os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com/v1")
+MODEL_NAME = "deepseek-chat"
+MODEL_TEMPERATURE = 0.1
+MODEL_MAX_TOKENS = 900
+MODEL_TOP_P = 0.9
+
+# ---------- Embedding ----------
+# bge-small-zh-v1.5：中文小模型，95MB，本地运行
+EMBEDDING_MODEL = "BAAI/bge-small-zh-v1.5"
+# bge 官方建议：检索类 query 加指令前缀，文档侧不加
+BGE_QUERY_INSTRUCTION = "为这个句子生成表示以用于检索相关文章："
+
+# ---------- 检索 ----------
+VECTOR_TOP_K = 12         # 向量召回条数（先多召，再融合重排）
+BM25_TOP_K = 8
+FINAL_TOP_K = 5           # 最终交给模型/展示的条款数
+# 余弦距离（1 - cos），越小越相关。初始值，由 scripts/evaluate.py 校准
+SIMILARITY_THRESHOLD = 0.52
+RRF_K = 60                # RRF 融合常数
+WEIGHT_VECTOR = 0.35
+WEIGHT_BM25 = 0.25
+WEIGHT_ENTITY = 0.25
+WEIGHT_INTENT = 0.15
+GRAPH_FACTOR = 0.85       # 图扩展候选的权重系数，<1 表示只作补充证据
+BM25_MIN_EVIDENCE = 2.0   # 拒答判定：BM25 低于该值视为无有效命中
+
+# ---------- 切块 ----------
+CLAUSE_MIN_CHARS = 12     # 短于该长度的小节标题不单独成块
+
+# ---------- 生成 ----------
+SYSTEM_PROMPT = """你是乡村便民政策问答助手，只依据<参考资料>回答村民的问题。规则：
+
+1. 只能使用参考资料中的信息，不得使用常识补全，不得编造金额、比例、日期、材料清单。
+2. 金额、比例、天数、起付线等数字必须原样摘录参考资料中的写法，禁止自行计算、换算或四舍五入。
+3. 每条结论后用（依据：文件名 · 条款标题）标注出处。
+4. 村民可能用大白话提问，用通俗中文回答，关键数字用**加粗**。
+5. 参考资料不足以回答时，不要猜测，直接说明"当前政策文件中未找到相关信息"，并列出 2-3 个可能想问的相关问题。
+6. 回答结构：先给结论，再给条件/材料/流程（如有），最后一句免责声明。
+
+参考资料的每一条都带有【来源：文件名 · 条款标题】，引用时照抄该标注。
+"""
+DISCLAIMER = "（以上信息仅供参考，具体执行以当地主管部门解释为准）"
+
+# ---------- 拒答话术 ----------
+REFUSAL_TEXT = "当前政策文件中没有找到与您问题相关的内容。"
