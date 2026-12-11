@@ -31,7 +31,9 @@ MODEL_NAME = "deepseek-chat"
 
 ZHIPU_API_KEY = os.getenv("ZHIPU_API_KEY", "")
 ZHIPU_BASE_URL = "https://open.bigmodel.cn/api/paas/v4"
-ZHIPU_MODEL = os.getenv("ZHIPU_MODEL", "glm-4.7-flash")
+# 主型号 + 免费备用型号链：主型号限流（429/1305）时自动降级
+ZHIPU_MODEL = os.getenv("ZHIPU_MODEL", "glm-4-flash-250414")
+ZHIPU_FALLBACKS = [ZHIPU_MODEL, "glm-4-flash-250414", "glm-4-flash", "glm-4.7-flash"]
 
 LOCAL_MODEL = os.getenv("LOCAL_MODEL", "Qwen/Qwen2.5-1.5B-Instruct")
 LOCAL_MAX_NEW_TOKENS = 500
@@ -57,6 +59,7 @@ WEIGHT_VECTOR = 0.35
 WEIGHT_BM25 = 0.25
 WEIGHT_ENTITY = 0.25
 WEIGHT_INTENT = 0.15
+WEIGHT_POLICY = 0.10      # 主题先验：问题命中某政策别名时该政策条款加权（实测路由 9/10→10/10）
 GRAPH_FACTOR = 0.85       # 图扩展候选的权重系数，<1 表示只作补充证据
 BM25_MIN_EVIDENCE = 2.0   # 拒答判定：BM25 低于该值视为无有效命中
 

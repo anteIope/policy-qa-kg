@@ -66,6 +66,46 @@ class BM25:
         return scores[:k]
 
 
+_policy_terms: dict[str, set[str]] | None = None
+
+
+_GENERIC_TERMS = {"政策", "办法", "管理", "制度", "规定", "通知", "意见", "实施", "细则", "方案"}
+
+
+def policy_keywords() -> dict[str, set[str]]:
+    """每份政策的主题词：标题分词 + 元数据里的「关键词/别名」，过滤泛化词。"""
+    global _policy_terms
+    if _policy_terms is not None:
+        return _policy_terms
+    import json
+
+    out: dict[str, set[str]] = {}
+    conn = graph.connect()
+    for r in conn.execute("SELECT title, meta_json FROM policies"):
+        terms: set[str] = set()
+        for seg in re.split(r"[（）()、，,；;]", r["title"]):
+            seg = seg.strip()
+            if len(seg) >= 2 and seg not in _GENERIC_TERMS:
+                terms.add(seg)
+        try:
+            meta = json.loads(r["meta_json"] or "{}")
+        except Exception:
+            meta = {}
+        for kw in re.split(r"[、，,；;\s]+", meta.get("关键词/别名", "") or ""):
+            kw = kw.strip()
+            if len(kw) >= 2 and kw not in _GENERIC_TERMS:
+                terms.add(kw)
+        out[r["title"]] = terms
+    conn.close()
+    _policy_terms = out
+    return out
+
+
+def _policy_match(query: str, policy_title: str) -> float:
+    terms = policy_keywords().get(policy_title, set())
+    return 1.0 if any(t in query for t in terms) else 0.0
+
+
 _bm25_index: BM25 | None = None
 
 
@@ -197,11 +237,13 @@ def retrieve(query: str, top_k: int | None = None, mode: str = "hybrid_graph") -
         c_entities = {e["name"] for e in graph.get_clause_entities(cid)}
         overlap = len(set(q_entities) & c_entities) / max(len(q_entities), 1)
         intent_hit = 1.0 if _intent_match(intent, c.get("text", "")) else 0.0
+        topic_hit = _policy_match(query, c.get("policy", ""))
         score = (
             config.WEIGHT_VECTOR * v_n.get(cid, 0.0)
             + config.WEIGHT_BM25 * b_n.get(cid, 0.0)
             + config.WEIGHT_ENTITY * overlap
             + config.WEIGHT_INTENT * intent_hit
+            + config.WEIGHT_POLICY * topic_hit
             + 0.15 * r_n.get(cid, 0.0)
         )
         results.append(

@@ -81,19 +81,44 @@ def stream_chat(messages: list[dict], max_tokens: int | None = None) -> Iterator
 
     if kind in ("glm", "deepseek"):
         client = _openai_client(kind)
-        model = config.ZHIPU_MODEL if kind == "glm" else config.MODEL_NAME
-        stream = client.chat.completions.create(
-            model=model,
-            messages=messages,
-            temperature=config.MODEL_TEMPERATURE,
-            max_tokens=max_tokens or config.MODEL_MAX_TOKENS,
-            top_p=config.MODEL_TOP_P,
-            stream=True,
-        )
-        for chunk in stream:
-            delta = chunk.choices[0].delta.content or ""
-            if delta:
-                yield delta
+        if kind == "glm":
+            models = list(dict.fromkeys(config.ZHIPU_FALLBACKS))
+        else:
+            models = [config.MODEL_NAME]
+
+        yielded = False
+        last_err: Exception | None = None
+        for model in models:
+            try:
+                stream = client.chat.completions.create(
+                    model=model,
+                    messages=messages,
+                    temperature=config.MODEL_TEMPERATURE,
+                    max_tokens=max_tokens or config.MODEL_MAX_TOKENS,
+                    top_p=config.MODEL_TOP_P,
+                    stream=True,
+                )
+                for chunk in stream:
+                    delta = chunk.choices[0].delta
+                    text = getattr(delta, "content", None) or ""
+                    # 混合思考模型可能只返回 reasoning_content，正文为空 → 换下一个型号
+                    if text:
+                        yielded = True
+                        yield text
+                if yielded:
+                    return
+                last_err = RuntimeError(f"{model} 未返回正文内容")
+                continue
+            except Exception as exc:  # noqa: BLE001
+                last_err = exc
+                # 已产出部分内容则不再换型号，避免重复输出
+                if yielded:
+                    raise
+                if kind == "glm" and ("429" in str(exc) or "1305" in str(exc) or "访问量" in str(exc)):
+                    continue
+                raise
+        if last_err:
+            raise last_err
         return
 
     # 本地 transformers：用 TextIteratorStreamer 做流式
