@@ -1,4 +1,4 @@
-"""Streamlit 单页问答界面：纯政策问答，无地图、无村情简介。
+"""Streamlit 单页问答界面（DeepSeek 风格：极简、居中、对话优先、移动端友好）。
 
 运行：streamlit run app/main.py
 """
@@ -13,7 +13,7 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-# 云端 Secrets → 环境变量（必须在 core.config 导入前完成，config 在导入时读取环境变量）
+# 云端 Secrets → 环境变量（必须在 core.config 导入前完成）
 try:
     for _k in ("LLM_PROVIDER", "ZHIPU_API_KEY", "ZHIPU_MODEL", "DEEPSEEK_API_KEY", "LOCAL_MODEL"):
         if _k in st.secrets and not os.getenv(_k):
@@ -23,16 +23,80 @@ except Exception:
 
 from core import config, generate, graph, llm, retrieve, rules  # noqa: E402
 
-st.set_page_config(page_title="政策问答助手", page_icon="📋", layout="centered",
+st.set_page_config(page_title="李营村政策助手", page_icon="💬", layout="centered",
                    initial_sidebar_state="collapsed")
 
-QUICK = ["看病怎么报销", "老了能领多少钱", "低保怎么申请", "种地补贴怎么办", "盖房怎么审批"]
+QUICK = [
+    ("看病怎么报销？", "医保住院、门诊比例"),
+    ("养老金能领多少？", "缴费档次与测算"),
+    ("低保怎么申请？", "条件、材料、流程"),
+    ("种地补贴有哪些？", "补贴项目与标准"),
+]
 
 ENTITY_LABEL = {"population": "适用人群", "facility": "机构等级", "event": "事项",
                 "material": "材料", "agency": "机构", "policy": "政策", "clause": "条款"}
 
+CSS = """
+<style>
+:root{
+  --fg:#1f2328; --muted:#6b7280; --line:#ececf0; --soft:#f7f7f8;
+  --accent:#4d6bfe; --accent-soft:#eef2ff;
+}
+[data-testid="stHeader"],[data-testid="stToolbar"],[data-testid="stDecoration"]{display:none!important;}
+[data-testid="stAppViewContainer"]{background:#fff;}
+footer{visibility:hidden;}
+.block-container{max-width:820px;padding:1.2rem 16px 130px!important;}
+html,body,[class*="css"]{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:var(--fg);}
 
-@st.cache_resource(show_spinner="首次启动：正在准备政策知识库…")
+.brand{display:flex;align-items:center;gap:10px;padding:6px 0 2px;}
+.brand .dot{width:26px;height:26px;border-radius:9px;background:linear-gradient(135deg,#4d6bfe,#7c9bff);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:600;}
+.brand .name{font-size:16px;font-weight:600;letter-spacing:.2px;}
+.brand .sub{font-size:12px;color:var(--muted);margin-left:2px;}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;background:var(--soft);
+  color:var(--muted);font-size:12px;border:1px solid var(--line);}
+
+.welcome{text-align:center;padding:34px 0 10px;}
+.welcome h1{font-size:26px;font-weight:600;margin:0 0 10px;letter-spacing:-.3px;}
+.welcome p{color:var(--muted);font-size:14px;margin:0;line-height:1.7;}
+
+[data-testid="stChatMessage"]{background:transparent;border:none;padding:2px 0;gap:0;}
+[data-testid="stChatMessage"] [data-testid="chatAvatarIcon-user"],
+[data-testid="stChatMessage"] [data-testid="chatAvatarIcon-assistant"]{display:none;}
+[data-testid="stChatMessage"] .stMarkdown{font-size:15px;line-height:1.8;}
+[data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-assistant"]) .stMarkdown{
+  background:var(--soft);border-radius:16px 16px 16px 4px;padding:12px 16px;}
+[data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]){flex-direction:row-reverse;}
+[data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) .stMarkdown{
+  background:var(--accent-soft);border-radius:16px 16px 4px 16px;padding:10px 16px;margin-left:auto;}
+
+[data-testid="stChatInput"]{border-radius:18px!important;border:1px solid var(--line)!important;
+  box-shadow:0 6px 24px rgba(17,24,39,.07);background:#fff;}
+[data-testid="stChatInput"] textarea{font-size:15px;}
+[data-testid="stBottom"]{background:#fff;}
+
+.stButton>button{width:100%;border-radius:14px;border:1px solid var(--line);background:#fff;
+  color:var(--fg);text-align:left;padding:12px 14px;min-height:56px;font-size:14px;line-height:1.45;
+  white-space:normal;transition:all .15s ease;}
+.stButton>button:hover{border-color:var(--accent);color:var(--accent);background:#f8faff;}
+
+[data-testid="stExpander"]{border:1px solid var(--line);border-radius:14px;background:#fff;}
+[data-testid="stExpander"] summary{font-size:13px;color:var(--muted);}
+[data-testid="stCaptionContainer"]{color:var(--muted);}
+
+@media (max-width:640px){
+  .block-container{padding:0.6rem 12px 120px!important;}
+  .welcome h1{font-size:22px;}
+  .welcome{padding:22px 0 8px;}
+  [data-testid="stChatMessage"] .stMarkdown{font-size:15px;line-height:1.75;}
+  .brand .sub{display:none;}
+  .stButton>button{min-height:52px;padding:11px 13px;font-size:14px;}
+}
+</style>
+"""
+
+
+@st.cache_resource(show_spinner="正在准备政策知识库…")
 def warm_up() -> bool:
     from core import bootstrap, vectorstore
 
@@ -47,87 +111,69 @@ def cached_retrieve(q: str) -> dict:
     return retrieve.retrieve(q)
 
 
-def _source_block(r: dict, tag: str = "") -> None:
-    st.markdown(f"**{r['file']} · {r['number']}、{r['heading']}**{tag}")
-    st.caption(r["text"][:220] + ("…" if len(r["text"]) > 220 else ""))
-
-
 def render_evidence(res: dict) -> None:
-    with st.expander("📄 查看检索到的政策原文"):
-        if not res["results"]:
-            st.caption("没有检索到相关条款。")
-            return
+    with st.expander("查看政策原文与图谱关联"):
         for r in res["results"]:
-            _source_block(r)
-            st.divider()
+            st.markdown(f"**{r['file']} · {r['number']}、{r['heading']}**")
+            st.caption(r["text"][:240] + ("…" if len(r["text"]) > 240 else ""))
         if res.get("graph_results"):
             st.markdown("**知识图谱关联条款**")
             for r in res["graph_results"]:
-                _source_block(r, " ｜图谱")
-                st.divider()
-
-
-def render_graph_panel(res: dict) -> None:
-    if not res["results"]:
-        return
-    cid = res["results"][0]["clause_id"]
-    ents = graph.get_clause_entities(cid)
-    if not ents:
-        return
-    with st.expander("🔗 知识图谱关联"):
-        groups: dict[str, list[str]] = {}
-        for e in ents:
-            groups.setdefault(e["etype"], []).append(e["name"])
-        for et, names in groups.items():
-            st.markdown(f"- **{ENTITY_LABEL.get(et, et)}**：{'、'.join(names)}")
+                st.caption(f"{r['file']} · {r['number']}、{r['heading']}")
+        if res["results"]:
+            ents = graph.get_clause_entities(res["results"][0]["clause_id"])
+            if ents:
+                groups: dict[str, list[str]] = {}
+                for e in ents:
+                    groups.setdefault(e["etype"], []).append(e["name"])
+                line = " · ".join(f"{ENTITY_LABEL.get(k, k)}：{'、'.join(v)}" for k, v in groups.items())
+                st.caption(line)
 
 
 def main() -> None:
-    st.markdown(
-        """
-        <style>
-        .block-container {max-width: 820px; padding-top: 2rem;}
-        .big .stMarkdown p, .big .stMarkdown li {font-size: 18px !important; line-height: 1.8 !important;}
-        .big .stButton button {min-height: 46px; font-size: 16px;}
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
+    st.markdown(CSS, unsafe_allow_html=True)
 
-    c1, c2 = st.columns([3, 1])
-    with c1:
-        st.title("政策问答助手")
-        st.caption("只依据本地政策文件回答；找不到就说不知道，金额由规则引擎计算。")
-        st.caption(f"回答引擎：{llm.describe()}")
-    with c2:
-        big = st.toggle("大字模式", value=False)
-
-    if big:
-        st.markdown('<div class="big">', unsafe_allow_html=True)
+    top_l, top_r = st.columns([3, 1])
+    with top_l:
+        st.markdown(
+            '<div class="brand"><div class="dot">李</div>'
+            '<div><div class="name">李营村政策助手</div>'
+            '<div class="sub">只依据本村政策文件回答，查不到就说不知道</div></div></div>',
+            unsafe_allow_html=True,
+        )
+    with top_r:
+        st.markdown(f'<div style="text-align:right;padding-top:6px">'
+                    f'<span class="pill">{llm.describe()}</span></div>', unsafe_allow_html=True)
 
     if "messages" not in st.session_state:
-        st.session_state.messages = [
-            {"role": "assistant",
-             "content": "您好，想咨询哪项政策？可以直接用大白话问，比如“看病能报多少”。"}
-        ]
+        st.session_state.messages = []
 
     warm_up()
-    chat_box = st.container(height=460)
+
+    if not st.session_state.messages:
+        st.markdown(
+            '<div class="welcome"><h1>有什么政策问题，直接问</h1>'
+            '<p>用大白话就行，比如“住院花八千能报多少”。'
+            '金额由规则引擎计算，答案都能追溯到具体条款。</p></div>',
+            unsafe_allow_html=True,
+        )
+        c1, c2 = st.columns(2)
+        for i, (q, hint) in enumerate(QUICK):
+            col = c1 if i % 2 == 0 else c2
+            with col:
+                if st.button(f"{q}\n{hint}", key=f"quick_{i}"):
+                    st.session_state.pending = q.replace("\n", "")
+                    st.rerun()
+
+    chat_box = st.container()
     with chat_box:
         for m in st.session_state.messages:
             with st.chat_message(m["role"]):
                 st.markdown(m["content"])
                 if m.get("evidence"):
                     render_evidence(m["evidence"])
-                    render_graph_panel(m["evidence"])
 
-    cols = st.columns(len(QUICK))
-    for i, q in enumerate(QUICK):
-        if cols[i].button(q, use_container_width=True, key=f"quick_{i}"):
-            st.session_state.pending = q
-            st.rerun()
-
-    prompt = st.chat_input("例如：低保户在镇卫生院住院花800能报多少？")
+    prompt = st.chat_input("给政策助手发送消息，例如：低保户在镇卫生院住院花800能报多少？")
     if "pending" in st.session_state:
         prompt = st.session_state.pop("pending")
     if not prompt:
@@ -163,18 +209,11 @@ def main() -> None:
                 placeholder.error("生成中断，请重试。本次回答未保存。")
                 return
 
-            evidence = {
-                "results": res["results"],
-                "graph_results": res.get("graph_results", []),
-            }
+            evidence = {"results": res["results"], "graph_results": res.get("graph_results", [])}
             render_evidence(evidence)
-            render_graph_panel(evidence)
             st.session_state.messages.append(
                 {"role": "assistant", "content": buf, "evidence": evidence}
             )
-
-    if big:
-        st.markdown("</div>", unsafe_allow_html=True)
 
 
 if __name__ == "__main__":
