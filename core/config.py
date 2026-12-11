@@ -68,6 +68,7 @@ POLICY_LOCK_FOR_PROCEDURAL = True
 GRAPH_FACTOR = 0.85       # 图扩展候选的权重系数，<1 表示只作补充证据
 BM25_MIN_EVIDENCE = 2.0   # 拒答判定：BM25 低于该值视为无有效命中
 BM25_USE_HEADING = False  # 关键词通道是否并入章节标题（并入会抬高单条款、压低复合题覆盖）
+QUERY_INTENT_EXPANSION = False  # 意图驱动查询扩展（实测会稀释查询，默认关闭）
 
 # ---------- 切块 ----------
 CLAUSE_MIN_CHARS = 12     # 短于该长度的小节标题不单独成块

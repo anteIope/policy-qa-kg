@@ -151,14 +151,20 @@ def extract_query_entities(query: str) -> list[str]:
     return sorted(set(hits))
 
 
-def expand_query(query: str) -> tuple[str, list[str]]:
+def expand_query(query: str, intent: str = "general") -> tuple[str, list[str]]:
     extra: list[str] = []
     for trigger, words in schema.SYNONYM_GROUPS.items():
         if trigger in query:
             extra.extend(words)
+    # 意图驱动扩展默认关闭：实测会把查询稀释，反而不如原始口语查询
+    if config.QUERY_INTENT_EXPANSION:
+        extra.extend(schema.INTENT_EXPANSION.get(intent, []))
     if not extra:
         return query, []
-    return query + " " + " ".join(sorted(set(extra))), sorted(set(extra))
+    uniq = sorted({w for w in extra if w and w not in query})
+    if not uniq:
+        return query, []
+    return query + " " + " ".join(uniq), uniq
 
 
 # ---------- 融合 ----------
@@ -187,7 +193,7 @@ def retrieve(query: str, top_k: int | None = None, mode: str = "hybrid_graph") -
     use_graph = mode == "hybrid_graph"
     intent = detect_intent(query)
     q_entities = extract_query_entities(query)
-    expanded, syns = expand_query(query)
+    expanded, syns = expand_query(query, intent)
 
     vec = vectorstore.search(expanded, k=config.VECTOR_TOP_K)
     vec_ids = [v["clause_id"] for v in vec]
