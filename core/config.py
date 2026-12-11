@@ -17,9 +17,25 @@ EVAL_SET = ROOT / "data" / "eval" / "questions.jsonl"
 RULE_CSV = ROOT / "data" / "kg" / "reimburse_rules.csv"
 
 # ---------- 大模型 ----------
+# LLM_PROVIDER 可选：auto / local / glm / deepseek / none
+#   auto     —— 按 glm → deepseek → local → none 的顺序取第一个可用的
+#   local    —— 本地 transformers 推理（完全离线，CPU 上较慢）
+#   glm      —— 智谱 GLM-4-Flash 免费接口（需注册获取 ZHIPU_API_KEY）
+#   deepseek —— DeepSeek 付费接口（需 DEEPSEEK_API_KEY）
+#   none     —— 不调用任何模型，用抽取式模板直接展示条款原文与规则计算结果
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "auto")
+
 API_KEY = os.getenv("DEEPSEEK_API_KEY", "")
 API_BASE_URL = os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com/v1")
 MODEL_NAME = "deepseek-chat"
+
+ZHIPU_API_KEY = os.getenv("ZHIPU_API_KEY", "")
+ZHIPU_BASE_URL = "https://open.bigmodel.cn/api/paas/v4"
+ZHIPU_MODEL = os.getenv("ZHIPU_MODEL", "glm-4.7-flash")
+
+LOCAL_MODEL = os.getenv("LOCAL_MODEL", "Qwen/Qwen2.5-1.5B-Instruct")
+LOCAL_MAX_NEW_TOKENS = 500
+
 MODEL_TEMPERATURE = 0.1
 MODEL_MAX_TOKENS = 900
 MODEL_TOP_P = 0.9

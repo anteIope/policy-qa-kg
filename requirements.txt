@@ -3,3 +3,5 @@ chromadb>=0.5.0
 sentence-transformers>=3.0.0
 openai==2.45.0
 networkx>=3.2
+# 本地模型后端（可选）：需自备 torch CPU，仅 LLM_PROVIDER=local 时使用
+transformers>=4.45

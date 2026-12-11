@@ -1,24 +1,21 @@
-"""答案生成：拼上下文 → 调 DeepSeek → 流式输出；拒答与澄清也在这一层。
+"""答案生成：拼上下文 → 调可切换的大模型 → 流式输出；拒答、澄清、无模型兜底。
 
-诚实边界：本模块只做「把检索到的政策原文与规则计算结果交给模型组织语言」，
-不负责生成政策内容；模型被明确约束不得使用参考资料之外的信息。
+三种输出路径：
+1. 有可用模型（GLM / DeepSeek / 本地）：模型只负责组织语言；
+2. 无模型（provider=none）：抽取式模板，直接摘录条款原文 + 规则计算结果，绝不编造；
+3. 拒答：检索证据不足或问题不在政策领域。
 """
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 
-from core import config, retrieve
+from core import config, llm, retrieve
 from core.rules import CalcResult
 
 
 class StreamError(RuntimeError):
     """流式生成中途失败：调用方据此决定不把残缺内容写入历史。"""
-
-
-def _client():
-    from openai import OpenAI
-
-    return OpenAI(api_key=config.API_KEY, base_url=config.API_BASE_URL)
 
 
 def suggestions(results: list[dict], limit: int = 3) -> list[str]:
@@ -49,32 +46,53 @@ def build_messages(query: str, results: list[dict], calc: CalcResult | None,
 
 
 def refusal_text(results: list[dict]) -> str:
-    sug = suggestions(results)
     body = config.REFUSAL_TEXT
+    sug = suggestions(results)
     if sug:
         body += "\n\n您是不是想问：\n" + "\n".join(f"- {s}" for s in sug)
     return body + "\n\n" + config.DISCLAIMER
 
 
+def _sentences(text: str) -> list[str]:
+    parts = re.split(r"[。；\n]", text)
+    return [p.strip(" ，、") for p in parts if len(p.strip()) > 6]
+
+
+def extractive_answer(query: str, results: list[dict], calc: CalcResult | None) -> str:
+    """无大模型时的兜底：只摘录原文、只引用规则计算结果，不做改写或推断。"""
+    blocks: list[str] = []
+    if calc and calc.applicable:
+        blocks.append(calc.to_text())
+
+    keywords = re.findall(r"[\u4e00-\u9fa5]{2,}", query)
+    for r in results[:2]:
+        picked: list[str] = []
+        for s in _sentences(r["text"]):
+            if any(k in s for k in keywords) or re.search(r"\d", s):
+                picked.append(s)
+            if len(picked) >= 3:
+                break
+        if not picked:
+            picked = _sentences(r["text"])[:2]
+        if picked:
+            body = "；".join(picked) + "。"
+            blocks.append(f"**{r['file']} · {r['number']}、{r['heading']}**：{body}")
+
+    if not blocks:
+        return config.REFUSAL_TEXT + "\n\n" + config.DISCLAIMER
+
+    return "根据本村政策文件，相关内容如下：\n\n" + "\n\n".join(blocks) + "\n\n" + config.DISCLAIMER
+
+
 def stream_answer(query: str, results: list[dict], calc: CalcResult | None = None,
                   graph_results: list[dict] | None = None) -> Iterator[str]:
-    if not config.API_KEY:
-        yield "服务未配置大模型密钥（DEEPSEEK_API_KEY），暂时无法生成回答。"
+    if llm.resolve_provider() == "none":
+        yield extractive_answer(query, results, calc)
         return
     messages = build_messages(query, results, calc, graph_results)
     try:
-        stream = _client().chat.completions.create(
-            model=config.MODEL_NAME,
-            messages=messages,
-            temperature=config.MODEL_TEMPERATURE,
-            max_tokens=config.MODEL_MAX_TOKENS,
-            top_p=config.MODEL_TOP_P,
-            stream=True,
-        )
-        for chunk in stream:
-            delta = chunk.choices[0].delta.content or ""
-            if delta:
-                yield delta
+        for piece in llm.stream_chat(messages):
+            yield piece
     except Exception as exc:  # noqa: BLE001
         raise StreamError(str(exc)) from exc
 
@@ -82,14 +100,6 @@ def stream_answer(query: str, results: list[dict], calc: CalcResult | None = Non
 def answer_once(query: str, results: list[dict], calc: CalcResult | None = None,
                 graph_results: list[dict] | None = None) -> str:
     """非流式版本，供评测脚本使用。"""
-    if not config.API_KEY:
-        return "[未配置密钥]"
-    messages = build_messages(query, results, calc, graph_results)
-    r = _client().chat.completions.create(
-        model=config.MODEL_NAME,
-        messages=messages,
-        temperature=config.MODEL_TEMPERATURE,
-        max_tokens=config.MODEL_MAX_TOKENS,
-        top_p=config.MODEL_TOP_P,
-    )
-    return r.choices[0].message.content
+    if llm.resolve_provider() == "none":
+        return extractive_answer(query, results, calc)
+    return "".join(stream_answer(query, results, calc, graph_results))

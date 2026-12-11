@@ -103,22 +103,46 @@ policy-qa-kg/
 # 1. 依赖
 pip install -r requirements.txt
 
-# 2. 配置密钥（DeepSeek）
-export DEEPSEEK_API_KEY=你的密钥
-# 或写入 .streamlit/secrets.toml：DEEPSEEK_API_KEY = "..."
+# 2. 选择回答引擎（四选一，见第六节）
+export LLM_PROVIDER=glm
+export ZHIPU_API_KEY=你的智谱key      # GLM-4.7-Flash 免费，注册不绑卡
 
 # 3. 建图谱 + 建索引
 python -m scripts.build_graph
 python -m scripts.build_index
 
 # 4. 启动
-streamlit run app/main.py
+streamlit run streamlit_app.py
 ```
 
 启动后首次会加载 bge-small-zh-v1.5（约 95MB），耐心等一次。
 
 > 国内网络提示：模型下载走 HuggingFace 可能失败，可用镜像
 > `HF_ENDPOINT=https://hf-mirror.com`；模型缓存完成后可用 `HF_HUB_OFFLINE=1` 跳过联网校验。
+
+---
+
+## 六、回答引擎（可切换，零成本也能跑）
+
+生成层做了后端抽象，一个环境变量切换，不改代码：
+
+| `LLM_PROVIDER` | 说明 | 成本 | 速度 | 适用 |
+|---|---|---|---|---|
+| `glm` | 智谱 GLM-4.7-Flash（OpenAI 兼容） | **免费** | 快 | 日常使用、答辩演示首选 |
+| `local` | 本地 transformers 推理，默认 Qwen2.5-1.5B-Instruct | 免费 | CPU 上较慢 | 完全离线、断网演示 |
+| `deepseek` | DeepSeek Chat | 按 token 计费 | 快 | 已有额度时可用 |
+| `none` | 不调用任何模型，抽取式模板 | 免费 | 极快 | 零依赖兜底、对照实验 |
+
+`auto`（默认）按 `glm → deepseek → local → none` 取第一个可用的。
+
+**关键设计**：即使 `none` 也有可用输出——直接摘录命中的条款原文，并由规则引擎算出金额，不做任何改写；有模型时模型只负责把原文组织成通顺表达。这条设计保证了"换模型不影响事实正确性"。
+
+本地模型用法：
+
+```bash
+export LLM_PROVIDER=local
+export LOCAL_MODEL=Qwen/Qwen2.5-1.5B-Instruct   # 首次会下载约 3GB
+```
 
 ---
 

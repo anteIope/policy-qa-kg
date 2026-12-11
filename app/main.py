@@ -4,6 +4,7 @@
 """
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -12,7 +13,15 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from core import config, generate, graph, retrieve, rules  # noqa: E402
+# 云端 Secrets → 环境变量（必须在 core.config 导入前完成，config 在导入时读取环境变量）
+try:
+    for _k in ("LLM_PROVIDER", "ZHIPU_API_KEY", "ZHIPU_MODEL", "DEEPSEEK_API_KEY", "LOCAL_MODEL"):
+        if _k in st.secrets and not os.getenv(_k):
+            os.environ[_k] = str(st.secrets[_k])
+except Exception:
+    pass
+
+from core import config, generate, graph, llm, retrieve, rules  # noqa: E402
 
 st.set_page_config(page_title="政策问答助手", page_icon="📋", layout="centered",
                    initial_sidebar_state="collapsed")
@@ -89,6 +98,7 @@ def main() -> None:
     with c1:
         st.title("政策问答助手")
         st.caption("只依据本地政策文件回答；找不到就说不知道，金额由规则引擎计算。")
+        st.caption(f"回答引擎：{llm.describe()}")
     with c2:
         big = st.toggle("大字模式", value=False)
 
